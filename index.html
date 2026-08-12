@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Juros Compostos</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --success-color: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 550px;
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-color);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--accent-color);
+    }
+
+    .formula-card {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px dashed var(--accent-color);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .formula-card h3 {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .formula-card code {
+      font-size: 1.1rem;
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+
+    .formula-card p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: #0f172a;
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent-color);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--accent-color);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .result-container {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .result-container.active {
+      display: block;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .result-item.total {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--success-color);
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>📈 Simulador Financeiro</h1>
+
+    <div class="formula-card">
+      <h3>Fórmula do Montante</h3>
+      <code>M = P × (1 + i)ᵗ + PMT × [((1 + i)ᵗ - 1) / i]</code>
+      <p>M = Montante | P = Principal | PMT = Aporte Mensal | i = Taxa de Juros | t = Tempo</p>
+    </div>
+
+    <form id="calculator-form">
+      <div class="input-group">
+        <label for="initial">Investimento Inicial (R$)</label>
+        <input type="number" id="initial" placeholder="Ex: 1000" step="0.01" min="0" required>
+      </div>
+
+      <div class="input-group">
+        <label for="monthly">Aporte Mensal (R$)</label>
+        <input type="number" id="monthly" placeholder="Ex: 200" step="0.01" min="0" required>
+      </div>
+
+      <div class="input-group">
+        <label for="rate">Taxa de Juros Anual (%)</label>
+        <input type="number" id="rate" placeholder="Ex: 12" step="0.01" min="0" required>
+      </div>
+
+      <div class="input-group">
+        <label for="years">Período (Anos)</label>
+        <input type="number" id="years" placeholder="Ex: 5" step="1" min="1" required>
+      </div>
+
+      <button type="submit">Calcular Rendimento</button>
+    </form>
+
+    <div class="result-container" id="results">
+      <div class="result-item">
+        <span>Total Investido:</span>
+        <span id="total-invested">R$ 0,00</span>
+      </div>
+      <div class="result-item">
+        <span>Total em Juros:</span>
+        <span id="total-interest">R$ 0,00</span>
+      </div>
+      <div class="result-item total">
+        <span>Montante Final:</span>
+        <span id="final-amount">R$ 0,00</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('calculator-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const initial = parseFloat(document.getElementById('initial').value) || 0;
+      const monthly = parseFloat(document.getElementById('monthly').value) || 0;
+      const annualRate = parseFloat(document.getElementById('rate').value) || 0;
+      const years = parseInt(document.getElementById('years').value) || 0;
+
+      const months = years * 12;
+      const monthlyRate = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
+
+      // Cálculo do montante do capital inicial com juros compostos
+      const amountInitial = initial * Math.pow(1 + monthlyRate, months);
+
+      // Cálculo do montante dos aportes mensais recorrentes
+      let amountMonthly = 0;
+      if (monthlyRate > 0) {
+        amountMonthly = monthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+      } else {
+        amountMonthly = monthly * months;
+      }
+
+      const totalAmount = amountInitial + amountMonthly;
+      const totalInvested = initial + (monthly * months);
+      const totalInterest = totalAmount - totalInvested;
+
+      const formatCurrency = (value) => {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      };
+
+      document.getElementById('total-invested').textContent = formatCurrency(totalInvested);
+      document.getElementById('total-interest').textContent = formatCurrency(totalInterest);
+      document.getElementById('final-amount').textContent = formatCurrency(totalAmount);
+
+      document.getElementById('results').classList.add('active');
+    });
+  </script>
+</body>
+</html>
